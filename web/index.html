@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Video Converter - MP4</title>
+    <title>Video Converter - MP4 & MP3</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
             <div class="header-content">
                 <div class="logo-section">
                     <h1>🎬 Video Converter</h1>
-                    <p class="subtitle">Converta seus vídeos para MP4 com qualidade</p>
+                    <p class="subtitle">Converta seus vídeos para MP4 ou extraia áudio em MP3</p>
                 </div>
                 <div class="status-badge" id="statusBadge">
                     <span class="status-dot" id="statusDot"></span>
@@ -72,6 +72,15 @@
                             <span id="qualityValue">23</span>
                         </div>
                         <p class="setting-hint">0 = Melhor (lento) | 51 = Pior (rápido) | 23 = Recomendado</p>
+                    </div>
+
+                    <div class="setting-group">
+                        <label for="formatSelect">Formato de Saída:</label>
+                        <select id="formatSelect" class="setting-input">
+                            <option value="mp4" selected>MP4 (Vídeo)</option>
+                            <option value="mp3">MP3 (Áudio)</option>
+                        </select>
+                        <p class="setting-hint">MP4 para vídeo completo, MP3 para extrair apenas áudio</p>
                     </div>
                 </div>
             </section>

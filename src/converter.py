@@ -90,6 +90,47 @@ def convert_to_mp4(input_file: Path, output_file: Path, codec: str = 'libx264',
         return False
 
 
+def convert_to_mp3(input_file: Path, output_file: Path, bitrate: str = '192k') -> bool:
+    """
+    Extrai áudio de um arquivo de vídeo para MP3.
+    
+    Args:
+        input_file: Caminho do arquivo de entrada
+        output_file: Caminho do arquivo de saída
+        bitrate: Bitrate do áudio (padrão: 192k)
+    
+    Returns:
+        True se convertido com sucesso, False caso contrário
+    """
+    try:
+        # Comando FFmpeg para extração de áudio
+        cmd = [
+            'ffmpeg',
+            '-i', str(input_file),
+            '-vn',  # Sem vídeo
+            '-acodec', 'libmp3lame',
+            '-b:a', bitrate,
+            '-y',  # Sobrescrever arquivo de saída sem perguntar
+            str(output_file)
+        ]
+        
+        logger.info(f"Iniciando extração de áudio: {input_file.name}")
+        
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        
+        if result.returncode == 0:
+            logger.info(f"✓ Áudio extraído com sucesso: {output_file.name}")
+            return True
+        else:
+            logger.error(f"✗ Erro na extração de áudio de {input_file.name}")
+            logger.error(f"Erro: {result.stderr}")
+            return False
+            
+    except Exception as e:
+        logger.error(f"✗ Exceção ao extrair áudio de {input_file.name}: {e}")
+        return False
+
+
 def main():
     """Função principal."""
     parser = argparse.ArgumentParser(
@@ -112,6 +153,8 @@ Exemplos de uso:
     parser.add_argument('-q', '--quality', type=int, default=23, metavar='CRF',
                        help='Qualidade 0-51, menor = melhor (padrão: 23)')
     parser.add_argument('-c', '--codec', default='libx264', help='Codec de vídeo (padrão: libx264)')
+    parser.add_argument('--format', default='mp4', choices=['mp4', 'mp3'], 
+                       help='Formato de saída (padrão: mp4)')
     
     args = parser.parse_args()
     
@@ -130,7 +173,10 @@ Exemplos de uso:
             logger.error(f"Arquivo não encontrado: {input_path}")
             sys.exit(1)
         
-        output_path = input_path.with_suffix(OUTPUT_EXTENSION)
+        if args.format == 'mp4':
+            output_path = input_path.with_suffix('.mp4')
+        else:  # mp3
+            output_path = input_path.with_suffix('.mp3')
         
         if output_path.exists():
             logger.warning(f"Arquivo de saída já existe: {output_path}")
@@ -139,7 +185,10 @@ Exemplos de uso:
                 logger.info("Conversão cancelada")
                 sys.exit(0)
         
-        success = convert_to_mp4(input_path, output_path, args.codec, args.preset, args.quality)
+        if args.format == 'mp4':
+            success = convert_to_mp4(input_path, output_path, args.codec, args.preset, args.quality)
+        else:
+            success = convert_to_mp3(input_path, output_path)
         sys.exit(0 if success else 1)
     
     # Converter todos os vídeos do diretório
@@ -163,23 +212,32 @@ Exemplos de uso:
     failed = 0
     
     for i, video_file in enumerate(video_files, 1):
-        output_file = video_file.with_suffix(OUTPUT_EXTENSION)
+        if args.format == 'mp4':
+            output_file = video_file.with_suffix('.mp4')
+        else:  # mp3
+            output_file = video_file.with_suffix('.mp3')
         
-        # Pular se já é MP4
-        if video_file.suffix.lower() == OUTPUT_EXTENSION.lower():
-            logger.info(f"[{i}/{len(video_files)}] Pulando (já é MP4): {video_file.name}")
+        # Pular se já é do formato desejado
+        if video_file.suffix.lower() == f'.{args.format}':
+            logger.info(f"[{i}/{len(video_files)}] Pulando (já é {args.format.upper()}): {video_file.name}")
             continue
         
-        # Pular se o MP4 já existe
+        # Pular se o arquivo de saída já existe
         if output_file.exists():
-            logger.warning(f"[{i}/{len(video_files)}] Pulando (MP4 já existe): {output_file.name}")
+            logger.warning(f"[{i}/{len(video_files)}] Pulando ({args.format.upper()} já existe): {output_file.name}")
             continue
         
         logger.info(f"[{i}/{len(video_files)}]")
-        if convert_to_mp4(video_file, output_file, args.codec, args.preset, args.quality):
-            converted += 1
+        if args.format == 'mp4':
+            if convert_to_mp4(video_file, output_file, args.codec, args.preset, args.quality):
+                converted += 1
+            else:
+                failed += 1
         else:
-            failed += 1
+            if convert_to_mp3(video_file, output_file):
+                converted += 1
+            else:
+                failed += 1
     
     logger.info("-" * 60)
     logger.info(f"Resumo: {converted} convertido(s), {failed} falha(s)")

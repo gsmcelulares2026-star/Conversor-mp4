@@ -1,13 +1,15 @@
-# 🎬 Video Converter - MP4
+# 🎬 Video Converter - MP4 & MP3
 
-Conversor profissional de vídeos para MP4 com interface web moderna. Suporta múltiplos formatos e oferece controle fino sobre qualidade e velocidade de conversão.
+Conversor profissional de vídeos para MP4 e extrator de áudio para MP3. Suporta múltiplos formatos e oferece controle fino sobre qualidade e velocidade de conversão.
 
 ## ✨ Características
 
 - ✅ **Interface Web Moderna** - Design responsivo e intuitivo com tema escuro
+- ✅ **Conversão para MP4** - Vídeos de alta qualidade com codec H.264
+- ✅ **Extração para MP3** - Áudio de alta qualidade com bitrate configurável
 - ✅ **Suporte a Múltiplos Formatos** - MKV, AVI, MOV, FLV, WEBM, WMV, M4V, 3GP, TS, MTS, MP4
 - ✅ **API REST** - Flask API para integração programática
-- ✅ **Controle de Qualidade** - Ajuste CRF (0-51) para melhor qualidade
+- ✅ **Controle de Qualidade** - Ajuste CRF (0-51) para vídeo e bitrate para áudio
 - ✅ **Velocidade de Conversão** - 9 presets (ultrafast a veryslow)
 - ✅ **Processamento em Background** - Conversões não bloqueantes
 - ✅ **Gerenciamento de Arquivos** - Upload, download e delete
@@ -130,8 +132,8 @@ A interface web pode ser acessada em `http://127.0.0.1:5000` após iniciar a API
 
 #### Recursos:
 - 📤 **Upload Drag & Drop** - Arraste arquivos ou clique para selecionar
-- ⚙️ **Configurações** - Ajuste preset e qualidade dinamicamente
-- 📁 **Gerenciador de Arquivos** - Visualize, converta, delete e baixe vídeos
+- ⚙️ **Configurações** - Ajuste preset, qualidade e formato (MP4/MP3) dinamicamente
+- 📁 **Gerenciador de Arquivos** - Visualize, converta, delete e baixe vídeos e áudios
 - 🔄 **Atualização Automática** - Lista se atualiza a cada 5 segundos
 - 🔴 **Status do Sistema** - Verifica disponibilidade do FFmpeg
 
@@ -181,6 +183,9 @@ python src/converter.py -d ./input -p medium -q 23
 
 # Conversão lenta (alta qualidade)
 python src/converter.py -d ./input -p slow -q 20
+
+# Extrair áudio MP3
+python src/converter.py -d ./input --format mp3
 ```
 
 #### Todos os argumentos
@@ -188,7 +193,8 @@ python src/converter.py -d ./input -p slow -q 20
 -d, --directory DIR       Diretório com vídeos (padrão: .)
 -f, --file FILE          Arquivo específico para converter
 -p, --preset PRESET      Velocidade (padrão: medium)
--q, --quality CRF        Qualidade 0-51 (padrão: 23)
+-q, --quality CRF        Qualidade 0-51, menor = melhor (padrão: 23)
+--format FORMAT          Formato de saída mp4 ou mp3 (padrão: mp4)
 -c, --codec CODEC        Codec de vídeo (padrão: libx264)
 ```
 
@@ -226,9 +232,11 @@ Ver [requirements.txt](requirements.txt) para versões exatas.
 {
   "filename": "video.mkv",
   "preset": "medium",
-  "quality": 23
+  "quality": 23,
+  "format": "mp4"
 }
 ```
+Parâmetros opcionais: `format` ("mp4" ou "mp3", padrão: "mp4")
 
 **GET /api/download/<filename>**
 - Baixa um vídeo convertido

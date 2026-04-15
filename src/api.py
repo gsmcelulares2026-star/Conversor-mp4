@@ -83,14 +83,15 @@ def get_videos():
         
         # Arquivos de saída (já convertidos)
         for file in OUTPUT_DIR.iterdir():
-            if file.is_file() and file.suffix.lower() == '.mp4':
+            if file.is_file() and file.suffix.lower() in ['.mp4', '.mp3']:
                 files.append({
                     'name': file.name,
                     'path': file.name,
                     'size': get_file_size(file),
                     'converted': True,
                     'created': datetime.fromtimestamp(file.stat().st_ctime).isoformat(),
-                    'type': 'output'
+                    'type': 'output',
+                    'format': file.suffix[1:].upper()  # MP4 or MP3
                 })
         
         return jsonify({'success': True, 'videos': files})
@@ -161,6 +162,10 @@ def convert_video():
         filename = data.get('filename')
         preset = data.get('preset', 'medium')
         quality = data.get('quality', 23)
+        format_type = data.get('format', 'mp4')  # Novo parâmetro
+        
+        if format_type not in ['mp4', 'mp3']:
+            return jsonify({'success': False, 'error': 'Formato inválido. Use mp4 ou mp3'}), 400
         
         input_file = INPUT_DIR / filename
         
@@ -168,45 +173,61 @@ def convert_video():
             return jsonify({'success': False, 'error': 'Arquivo não encontrado'}), 404
         
         # Inicia conversão em thread separada
-        output_file = OUTPUT_DIR / f"{input_file.stem}.mp4"
+        if format_type == 'mp4':
+            output_file = OUTPUT_DIR / f"{input_file.stem}.mp4"
+        else:
+            output_file = OUTPUT_DIR / f"{input_file.stem}.mp3"
+        
         thread = threading.Thread(
             target=convert_file_worker,
-            args=(input_file, output_file, preset, quality, filename)
+            args=(input_file, output_file, preset, quality, filename, format_type)
         )
         thread.daemon = True
         thread.start()
         
         return jsonify({
             'success': True,
-            'message': f'Conversão iniciada para {filename}',
-            'filename': filename
+            'message': f'Conversão iniciada para {filename} ({format_type.upper()})',
+            'filename': filename,
+            'format': format_type
         })
     except Exception as e:
         logger.error(f"Erro ao iniciar conversão: {e}")
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
-def convert_file_worker(input_file, output_file, preset, quality, filename):
+def convert_file_worker(input_file, output_file, preset, quality, filename, format_type='mp4'):
     """Worker para conversão em background"""
     try:
-        logger.info(f"Iniciando conversão: {filename}")
+        logger.info(f"Iniciando conversão: {filename} ({format_type.upper()})")
         
-        cmd = [
-            'ffmpeg',
-            '-i', str(input_file),
-            '-c:v', 'libx264',
-            '-preset', preset,
-            '-crf', str(quality),
-            '-c:a', 'aac',
-            '-b:a', '192k',
-            '-y',
-            str(output_file)
-        ]
+        if format_type == 'mp4':
+            cmd = [
+                'ffmpeg',
+                '-i', str(input_file),
+                '-c:v', 'libx264',
+                '-preset', preset,
+                '-crf', str(quality),
+                '-c:a', 'aac',
+                '-b:a', '192k',
+                '-y',
+                str(output_file)
+            ]
+        else:  # mp3
+            cmd = [
+                'ffmpeg',
+                '-i', str(input_file),
+                '-vn',  # Sem vídeo
+                '-acodec', 'libmp3lame',
+                '-b:a', '192k',
+                '-y',
+                str(output_file)
+            ]
         
         result = subprocess.run(cmd, capture_output=True, text=True)
         
         if result.returncode == 0:
-            logger.info(f"✓ Conversão concluída: {filename}")
+            logger.info(f"✓ Conversão concluída: {filename} ({format_type.upper()})")
         else:
             logger.error(f"✗ Erro na conversão de {filename}: {result.stderr}")
     except Exception as e:

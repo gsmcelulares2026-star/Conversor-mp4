@@ -7,7 +7,7 @@ const uploadArea = document.getElementById('uploadArea');
 const fileInput = document.getElementById('fileInput');
 const presetSelect = document.getElementById('presetSelect');
 const qualitySelect = document.getElementById('qualitySelect');
-const qualityValue = document.getElementById('qualityValue');
+const formatSelect = document.getElementById('formatSelect');
 const statusText = document.getElementById('statusText');
 const statusDot = document.getElementById('statusDot');
 
@@ -218,7 +218,7 @@ function createVideoCard(video, type) {
         </button>
     `;
 
-    const badge = video.converted ? '<span class="video-badge">✓ Convertido</span>' : '';
+    const badge = video.converted ? `<span class="video-badge">✓ ${video.format || 'MP4'}</span>` : '';
 
     return `
         <div class="video-card">
@@ -262,6 +262,7 @@ async function convertVideo(filename) {
     try {
         const preset = presetSelect.value;
         const quality = qualitySelect.value;
+        const format = formatSelect.value;
 
         const response = await fetch(`${API_URL}/api/convert`, {
             method: 'POST',
@@ -271,14 +272,15 @@ async function convertVideo(filename) {
             body: JSON.stringify({
                 filename: filename,
                 preset: preset,
-                quality: parseInt(quality)
+                quality: parseInt(quality),
+                format: format
             })
         });
 
         const data = await response.json();
 
         if (data.success) {
-            showToast(`Conversão iniciada para ${filename}`, 'success');
+            showToast(`Conversão iniciada para ${filename} (${format.toUpperCase()})`, 'success');
             refreshVideos();
         } else {
             showToast(`Erro: ${data.error}`, 'error');
