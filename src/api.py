@@ -15,12 +15,15 @@ from datetime import datetime
 import threading
 import queue
 
+# Diretórios
+BASE_DIR = Path(__file__).parent.parent
+INPUT_DIR = BASE_DIR / 'input'
+OUTPUT_DIR = BASE_DIR / 'output'
+TEMPLATE_DIR = BASE_DIR / 'web'
+
 # Configuração
 app = Flask(__name__)
 CORS(app)
-
-# Diretórios
-BASE_DIR = Path(__file__).parent.parent
 INPUT_DIR = BASE_DIR / 'input'
 OUTPUT_DIR = BASE_DIR / 'output'
 TEMPLATE_DIR = BASE_DIR / 'web'
@@ -45,6 +48,18 @@ SUPPORTED_EXTENSIONS = {'.mkv', '.avi', '.mov', '.flv', '.webm', '.wmv', '.m4v',
 def index():
     """Página inicial"""
     return send_file(TEMPLATE_DIR / 'index.html')
+
+
+@app.route('/style.css')
+def style_css():
+    """Serve o arquivo CSS"""
+    return send_file(TEMPLATE_DIR / 'style.css', mimetype='text/css')
+
+
+@app.route('/script.js')
+def script_js():
+    """Serve o arquivo JavaScript"""
+    return send_file(TEMPLATE_DIR / 'script.js', mimetype='application/javascript')
 
 
 @app.route('/api/videos', methods=['GET'])
@@ -81,6 +96,60 @@ def get_videos():
         return jsonify({'success': True, 'videos': files})
     except Exception as e:
         logger.error(f"Erro ao listar vídeos: {e}")
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@app.route('/api/upload', methods=['POST'])
+def upload_video():
+    """Faz upload de um vídeo"""
+    try:
+        if 'file' not in request.files:
+            return jsonify({'success': False, 'error': 'Nenhum arquivo enviado'}), 400
+        
+        file = request.files['file']
+        
+        if file.filename == '':
+            return jsonify({'success': False, 'error': 'Nome de arquivo vazio'}), 400
+        
+        # Validar extensão
+        if not file.filename:
+            return jsonify({'success': False, 'error': 'Arquivo inválido'}), 400
+            
+        ext = '.' + file.filename.split('.')[-1].lower()
+        if ext not in SUPPORTED_EXTENSIONS:
+            return jsonify({'success': False, 'error': f'Formato não suportado: {ext}'}), 400
+        
+        # Verificar tamanho (limite de 5GB)
+        file.seek(0, 2)  # Ir para o final do arquivo
+        size = file.tell()
+        file.seek(0)  # Voltar ao início
+        
+        if size > 5 * 1024 * 1024 * 1024:  # 5GB
+            return jsonify({'success': False, 'error': 'Arquivo muito grande (máximo 5GB)'}), 400
+        
+        # Salvar arquivo
+        filename = file.filename
+        file_path = INPUT_DIR / filename
+        
+        # Evitar sobrescrever arquivos existentes
+        counter = 1
+        while file_path.exists():
+            name = file_path.stem
+            ext = file_path.suffix
+            file_path = INPUT_DIR / f"{name}_{counter}{ext}"
+            filename = file_path.name
+            counter += 1
+        
+        file.save(file_path)
+        logger.info(f"Arquivo enviado: {filename}")
+        
+        return jsonify({
+            'success': True, 
+            'message': f'Arquivo {filename} enviado com sucesso',
+            'filename': filename
+        })
+    except Exception as e:
+        logger.error(f"Erro ao fazer upload: {e}")
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
