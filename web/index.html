@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Converter - MP4</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1>🎬 Video Converter</h1>
+                    <p class="subtitle">Converta seus vídeos para MP4 com qualidade</p>
+                </div>
+                <div class="status-badge" id="statusBadge">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="statusText">Verificando...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="section upload-section">
+                <h2>📤 Enviar Vídeos</h2>
+                <div class="upload-area" id="uploadArea">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <h3>Arraste arquivos aqui ou clique</h3>
+                    <p>Formatos suportados: MKV, AVI, MOV, FLV, WEBM, WMV, M4V, 3GP, TS, MTS, MP4</p>
+                    <input type="file" id="fileInput" multiple accept="video/*" hidden>
+                </div>
+                <div class="upload-progress" id="uploadProgress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <span id="progressText">0%</span>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section class="section settings-section">
+                <h2>⚙️ Configurações</h2>
+                <div class="settings-grid">
+                    <div class="setting-group">
+                        <label for="presetSelect">Velocidade de Codificação:</label>
+                        <select id="presetSelect" class="setting-input">
+                            <option value="ultrafast">Ultra Rápido (ultrafast)</option>
+                            <option value="superfast">Super Rápido (superfast)</option>
+                            <option value="veryfast">Muito Rápido (veryfast)</option>
+                            <option value="faster">Mais Rápido (faster)</option>
+                            <option value="fast">Rápido (fast)</option>
+                            <option value="medium" selected>Médio (medium)</option>
+                            <option value="slow">Lento (slow)</option>
+                            <option value="slower">Muito Lento (slower)</option>
+                            <option value="veryslow">Extremamente Lento (veryslow)</option>
+                        </select>
+                        <p class="setting-hint">Mais rápido = menor qualidade, mais lento = melhor qualidade</p>
+                    </div>
+
+                    <div class="setting-group">
+                        <label for="qualitySelect">Qualidade (CRF):</label>
+                        <div class="slider-container">
+                            <input type="range" id="qualitySelect" class="setting-slider" min="0" max="51" value="23">
+                            <span id="qualityValue">23</span>
+                        </div>
+                        <p class="setting-hint">0 = Melhor (lento) | 51 = Pior (rápido) | 23 = Recomendado</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Videos List Section -->
+            <section class="section videos-section">
+                <div class="section-header">
+                    <h2>📁 Seus Vídeos</h2>
+                    <button class="btn btn-secondary" onclick="refreshVideos()">🔄 Atualizar</button>
+                </div>
+
+                <!-- Input Videos -->
+                <div class="video-category">
+                    <h3>Vídeos para Converter</h3>
+                    <div class="video-grid" id="inputVideos">
+                        <p class="empty-message">Nenhum vídeo para converter</p>
+                    </div>
+                </div>
+
+                <!-- Output Videos -->
+                <div class="video-category">
+                    <h3>Vídeos Convertidos</h3>
+                    <div class="video-grid" id="outputVideos">
+                        <p class="empty-message">Nenhum vídeo convertido ainda</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Video Converter © 2024 | Powered by FFmpeg</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <p id="modalMessage"></p>
+            <button class="btn btn-primary" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

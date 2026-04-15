@@ -1,0 +1,53 @@
+# Ambiente Virtual
+venv/
+env/
+ENV/
+.venv
+
+# Arquivos de Sistema
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.pyc
+__pycache__/
+*.egg-info/
+.pytest_cache/
+
+# Diretórios de mídia
+input/
+output/
+
+# Arquivos de vídeo
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.flv
+*.webm
+*.wmv
+*.m4v
+*.3gp
+*.ts
+*.mts
+
+# Logs
+*.log
+logs/
+
+# Cache e temporários
+.cache/
+*.cache
+*.tmp
+temp/
+tmp/
+
+# Ambiente local
+.env
+.env.local
+

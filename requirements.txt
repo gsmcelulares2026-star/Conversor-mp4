@@ -1,0 +1,15 @@
+# Video Converter - Dependências Python
+# Instale com: pip install -r requirements.txt
+
+# Framework Web
+Flask==2.3.0
+Flask-CORS==4.0.0
+
+# Para CLI (opcional, já incluso em Python):
+# argparse  # Já vem com Python 3.6+
+
+# Nota importante:
+# - FFmpeg precisa ser instalado separadamente (não é um pacote pip)
+# - O script CLI usa apenas bibliotecas padrão do Python (os, subprocess, sys, pathlib, typing, logging)
+# - A API REST requer Flask e Flask-CORS para funcionalidade completa
+
